@@ -1534,6 +1534,12 @@ public class FeishuChannelServiceTests
                 Content = "帮我看下goal命令有执行吗？"
             });
 
+            // 外部历史回填是异步的：先等待替换卡片与回填内容落地，避免在较慢的机器上出现时序抖动。
+            await WaitForConditionAsync(
+                () => cardKit.Handles.Count >= 2 &&
+                      cardKit.Handles[0].FinalContent.Contains("执行了，而且还在执行中。", StringComparison.Ordinal),
+                TimeSpan.FromSeconds(15));
+
             Assert.Equal(2, cardKit.Handles.Count);
             Assert.Equal(
                 "执行了，而且还在执行中。\n\n当前回复已停止：当前卡片已停止更新，请查看新卡片继续结果。",
@@ -1549,6 +1555,20 @@ public class FeishuChannelServiceTests
         finally
         {
             Directory.Delete(workspaceRoot, recursive: true);
+        }
+
+        static async Task WaitForConditionAsync(Func<bool> condition, TimeSpan timeout)
+        {
+            var deadline = DateTime.UtcNow + timeout;
+            while (DateTime.UtcNow < deadline)
+            {
+                if (condition())
+                {
+                    return;
+                }
+
+                await Task.Delay(50);
+            }
         }
     }
 

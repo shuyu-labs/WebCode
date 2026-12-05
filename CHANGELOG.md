@@ -11,6 +11,10 @@
 - 新增 23 个单元测试（目录加载、JSONC 解析、安装探测、参数组装、适配器优先级、DI 注册、执行器合并）。
 - 文档：[docs/cli-catalog.md](./docs/cli-catalog.md)。
 
+### 修复（测试宿主挂起）
+- `PublishOutputConfigurationTests` 不再在单元测试里嵌套执行 `dotnet publish`（先 `WaitForExit` 再读重定向流会死锁，且会锁定被测项目输出、遗留构建进程，导致测试宿主崩溃并挂起整段 CI）。改为静态校验 `WebCodeCli.csproj` 的发布配置与 `appsettings.json` 内容。
+- `FeishuChannelServiceTests` 的外部历史回填用例改为先等待替换卡片与回填内容落地（最长 15 秒），消除在较慢机器上的时序抖动。
+
 ### 修复（Linux 可移植性）
 - 新增 `CrossPlatformPath`：展示用的“路径最后一段”同时识别 `/` 与 `\`，修复 Linux 上飞书卡片把 Windows 路径整串显示、以及工具调用摘要不缩短 PowerShell 路径的问题。
 - 文件名清洗改为跨平台一致的非法字符集合（当前平台集合 ∪ Windows 集合），同一份提交 ID 在 Windows 与 Linux 生成相同的安全目录名。

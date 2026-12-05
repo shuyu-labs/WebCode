@@ -40,20 +40,14 @@ jobs:
         run: dotnet format whitespace WebCodeCli.sln --verify-no-changes --no-restore
 
   build-test:
-    name: build & test (${{ matrix.os }}${{ matrix.advisory && ', advisory' || '' }})
+    name: build & test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
-    continue-on-error: ${{ matrix.advisory }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: windows-latest
-            advisory: false
-          # Linux 上有 36 个存量可移植性失败（Windows 路径 / cmd / PowerShell 假设），
-          # 修复前不阻断 CI，但保留运行以便持续观察。
-          - os: ubuntu-latest
-            advisory: true
+        # Linux 曾有 37 个可移植性失败，现已全部修复，两个平台都是必需检查。
+        os: [windows-latest, ubuntu-latest]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
