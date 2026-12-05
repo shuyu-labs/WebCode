@@ -6,6 +6,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using WebCodeCli.Domain.Common;
 using WebCodeCli.Domain.Common.Extensions;
 using WebCodeCli.Domain.Common.Options;
 using WebCodeCli.Domain.Domain.Model;
@@ -650,7 +651,7 @@ public class FeishuChannelService : BackgroundService, IFeishuChannelService
         }
 
         var sanitizedChars = fileNameOnly
-            .Select(ch => Path.GetInvalidFileNameChars().Contains(ch) ? '_' : ch)
+            .Select(CrossPlatformPath.SanitizeFileNameChar)
             .ToArray();
         var sanitized = new string(sanitizedChars).Trim().Trim('.', ' ');
 
@@ -3061,13 +3062,13 @@ public class FeishuChannelService : BackgroundService, IFeishuChannelService
             return null;
         }
 
-        var trimmedPath = workspacePath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        var trimmedPath = workspacePath.TrimEnd('/', '\\');
         if (string.IsNullOrWhiteSpace(trimmedPath))
         {
             return null;
         }
 
-        var directoryName = Path.GetFileName(trimmedPath);
+        var directoryName = CrossPlatformPath.GetLastSegment(trimmedPath);
         return string.IsNullOrWhiteSpace(directoryName) ? null : directoryName;
     }
 

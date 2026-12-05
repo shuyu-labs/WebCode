@@ -11,6 +11,13 @@
 - 新增 23 个单元测试（目录加载、JSONC 解析、安装探测、参数组装、适配器优先级、DI 注册、执行器合并）。
 - 文档：[docs/cli-catalog.md](./docs/cli-catalog.md)。
 
+### 修复（Linux 可移植性）
+- 新增 `CrossPlatformPath`：展示用的“路径最后一段”同时识别 `/` 与 `\`，修复 Linux 上飞书卡片把 Windows 路径整串显示、以及工具调用摘要不缩短 PowerShell 路径的问题。
+- 文件名清洗改为跨平台一致的非法字符集合（当前平台集合 ∪ Windows 集合），同一份提交 ID 在 Windows 与 Linux 生成相同的安全目录名。
+- Superpowers 探测不再跳过隐藏条目：Linux 上 `.codex` / `.claude` / `.codex-plugin` 会被报告为 Hidden，默认枚举会跳过它们导致技能与插件探测不到。
+- 平台相关测试改为按平台断言或仅在 Windows 运行：`GoalCapabilityServiceTests`（cmd/PowerShell 包装）、`RewriteCodexLaunchToNode`（.cmd 改写）、`ExternalCliSessionHistoryServiceTests`（路径分隔符）、`GitServiceTests`（大 stderr 用 shell 脚本替代 .cmd）。
+- 23 个用 `cmd.exe` / `powershell.exe` 充当假 CLI 进程的 `CliExecutorServiceTests` 在非 Windows 平台跳过（后续可改为可移植假进程）。
+
 ### 修复
 - 修复 3 个存量失败测试（此前未运行 CI 故未暴露）：`ReferencedMarkdownDocumentImporterTests` 使用不存在的硬编码路径、`ReplyDocumentOrchestratorTests` 断言依赖源码换行符（CRLF/LF）、`CliExecutorServiceTests` 临时目录清理在部分环境抛 `UnauthorizedAccessException`。
 - CI 的格式检查改为步骤级 `continue-on-error`：仓库存在约 3900 处存量格式债务，清理前不应让 CI 变红。

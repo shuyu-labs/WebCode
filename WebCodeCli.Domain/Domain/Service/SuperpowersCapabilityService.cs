@@ -104,7 +104,10 @@ public sealed class SuperpowersCapabilityService : ISuperpowersCapabilityService
         RecurseSubdirectories = true,
         IgnoreInaccessible = true,
         ReturnSpecialDirectories = false,
-        MatchCasing = MatchCasing.CaseInsensitive
+        MatchCasing = MatchCasing.CaseInsensitive,
+        // Linux 上以点开头的目录（.codex / .claude / .codex-plugin）会被报告为 Hidden，
+        // 而默认的 AttributesToSkip 会跳过 Hidden，导致技能与插件探测不到。
+        AttributesToSkip = FileAttributes.System
     };
 
     private readonly ConcurrentDictionary<string, SuperpowersCapabilityCacheEntry> _cache = new(StringComparer.OrdinalIgnoreCase);

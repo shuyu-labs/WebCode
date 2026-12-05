@@ -2,6 +2,7 @@ using System.Text;
 
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using WebCodeCli.Domain.Common;
 using WebCodeCli.Domain.Common.Extensions;
 using WebCodeCli.Domain.Domain.Model;
 
@@ -139,7 +140,7 @@ public class AttachmentStagingService : IAttachmentStagingService
         }
 
         var sanitizedChars = fileNameOnly
-            .Select(ch => Path.GetInvalidFileNameChars().Contains(ch) ? '_' : ch)
+            .Select(CrossPlatformPath.SanitizeFileNameChar)
             .ToArray();
         var sanitized = new string(sanitizedChars).Trim();
 
@@ -171,7 +172,7 @@ public class AttachmentStagingService : IAttachmentStagingService
     {
         var sanitizedChars = segment
             .Trim()
-            .Select(ch => Path.GetInvalidFileNameChars().Contains(ch) || ch == '/' || ch == '\\' ? '_' : ch)
+            .Select(CrossPlatformPath.SanitizeFileNameChar)
             .ToArray();
         var sanitized = new string(sanitizedChars).Trim('.', ' ');
 

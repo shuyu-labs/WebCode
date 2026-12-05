@@ -113,7 +113,15 @@ public class ExternalCliSessionHistoryServiceTests
                 Assert.Equal("assistant", message.Role);
                 Assert.Equal("workspace assistant", message.Content);
             });
-        Assert.Contains($@"workspace\.codex\sessions\2026\04\28\rollout-2026-04-28T09-12-00-{threadId}.jsonl", history.SourcePath ?? string.Empty, StringComparison.OrdinalIgnoreCase);
+        var expectedSourceFragment = Path.Combine(
+            "workspace",
+            ".codex",
+            "sessions",
+            "2026",
+            "04",
+            "28",
+            $"rollout-2026-04-28T09-12-00-{threadId}.jsonl");
+        Assert.Contains(expectedSourceFragment, history.SourcePath ?? string.Empty, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

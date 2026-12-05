@@ -1357,6 +1357,12 @@ public class CliExecutorServiceTests
     [Fact]
     public async Task ExecuteStreamAsync_WhenCodexUsesPersistentFlag_FallsBackToSingleExecResumeProcess()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            // 该测试用 cmd.exe / powershell.exe 充当假 CLI 进程，仅在 Windows 上可运行。
+            return;
+        }
+
         const string sessionId = "session-codex-persistent-fallback";
         const string cliThreadId = "thread-codex-persistent-fallback";
         var tempRoot = Path.Combine(Path.GetTempPath(), "WebCodeCli.Tests", Guid.NewGuid().ToString("N"));
@@ -1443,6 +1449,12 @@ public class CliExecutorServiceTests
     [Fact]
     public async Task ExecuteStreamAsync_RequestOverload_PassesExecutionRequestToAdapter()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            // 该测试用 cmd.exe / powershell.exe 充当假 CLI 进程，仅在 Windows 上可运行。
+            return;
+        }
+
         const string sessionId = "session-request-overload";
         const string relativePath = ".webcode/message-inputs/submission-1/notes.txt";
         var tool = new CliToolConfig
@@ -1778,6 +1790,12 @@ public class CliExecutorServiceTests
     [Fact]
     public async Task ExecuteLowInterruptionContinueStreamAsync_UsesLowInterruptionAdapterPath()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            // 该测试用 cmd.exe / powershell.exe 充当假 CLI 进程，仅在 Windows 上可运行。
+            return;
+        }
+
         var tool = new CliToolConfig
         {
             Id = "recording-low-interruption-tool",
@@ -1903,6 +1921,12 @@ public class CliExecutorServiceTests
     [Fact]
     public async Task ExecuteStreamAsync_ForCodexOneTimeProcess_WritesPromptToStandardInput()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            // 该测试用 cmd.exe / powershell.exe 充当假 CLI 进程，仅在 Windows 上可运行。
+            return;
+        }
+
         var tool = new CliToolConfig
         {
             Id = "codex-like-stdin",
@@ -2024,6 +2048,12 @@ public class CliExecutorServiceTests
     [Fact]
     public async Task ResetSessionRuntimeAsync_CleansUpOnlyTargetSessionPersistentProcess()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            // 该测试用 cmd.exe / powershell.exe 充当假 CLI 进程，仅在 Windows 上可运行。
+            return;
+        }
+
         const string sessionA = "session-reset-a";
         const string sessionB = "session-reset-b";
         var tempRoot = Path.Combine(Path.GetTempPath(), "WebCodeCli.Tests", Guid.NewGuid().ToString("N"));
@@ -2101,6 +2131,12 @@ public class CliExecutorServiceTests
     [Fact]
     public async Task StopSessionExecutionAsync_CleansUpOnlyTargetSessionPersistentProcess()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            // 该测试用 cmd.exe / powershell.exe 充当假 CLI 进程，仅在 Windows 上可运行。
+            return;
+        }
+
         const string sessionA = "session-stop-a";
         const string sessionB = "session-stop-b";
         var tempRoot = Path.Combine(Path.GetTempPath(), "WebCodeCli.Tests", Guid.NewGuid().ToString("N"));
@@ -2362,6 +2398,12 @@ public class CliExecutorServiceTests
     [Fact]
     public async Task ExecuteStreamAsync_WhenProcessTimesOut_ReturnsTimeoutChunkInsteadOfThrowing()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            // 该测试用 cmd.exe / powershell.exe 充当假 CLI 进程，仅在 Windows 上可运行。
+            return;
+        }
+
         var tool = new CliToolConfig
         {
             Id = "timeout-tool",
@@ -2400,6 +2442,12 @@ public class CliExecutorServiceTests
     [Fact]
     public async Task ExecuteStreamAsync_WhenPersistentProcessStopsOutputButKeepsRunning_CompletesWithoutTimeoutError()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            // 该测试用 cmd.exe / powershell.exe 充当假 CLI 进程，仅在 Windows 上可运行。
+            return;
+        }
+
         const string sessionId = "session-persistent-idle";
 
         var tool = new CliToolConfig
@@ -2449,6 +2497,12 @@ public class CliExecutorServiceTests
     [Fact]
     public async Task ExecuteStreamAsync_WhenOneTimeCodexTurnCompletedArrives_CompletesBeforeTimeoutOrProcessExit()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            // 该测试用 cmd.exe / powershell.exe 充当假 CLI 进程，仅在 Windows 上可运行。
+            return;
+        }
+
         const string sessionId = "session-onetime-codex-turn-completed";
         const string cliThreadId = "thread-onetime-turn-completed";
         var tempRoot = Path.Combine(Path.GetTempPath(), "WebCodeCli.Tests", Guid.NewGuid().ToString("N"));
@@ -2526,6 +2580,12 @@ public class CliExecutorServiceTests
     [Fact]
     public async Task ExecuteStreamAsync_WhenOneTimeCodexTurnCompletedArrives_RequestsGracefulExitBeforeForcedKill()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            // 该测试用 cmd.exe / powershell.exe 充当假 CLI 进程，仅在 Windows 上可运行。
+            return;
+        }
+
         const string sessionId = "session-onetime-codex-graceful-exit";
         var tempRoot = Path.Combine(Path.GetTempPath(), "WebCodeCli.Tests", Guid.NewGuid().ToString("N"));
         var scriptPath = Path.Combine(tempRoot, "codex-onetime-graceful-exit.cmd");
@@ -2598,6 +2658,12 @@ public class CliExecutorServiceTests
     [Fact]
     public async Task ExecuteStreamAsync_WhenOneTimeCodexTurnFailedArrives_ReturnsFailureWithoutTimeout()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            // 该测试用 cmd.exe / powershell.exe 充当假 CLI 进程，仅在 Windows 上可运行。
+            return;
+        }
+
         const string sessionId = "session-onetime-codex-turn-failed";
         const string upstreamError = "one-time retry exhausted";
         var tempRoot = Path.Combine(Path.GetTempPath(), "WebCodeCli.Tests", Guid.NewGuid().ToString("N"));
@@ -2674,6 +2740,12 @@ public class CliExecutorServiceTests
     [Fact]
     public async Task ExecuteStreamAsync_WhenCodexTurnCompletedArrives_CompletesBeforeIdleFallbackOrTimeout()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            // 该测试用 cmd.exe / powershell.exe 充当假 CLI 进程，仅在 Windows 上可运行。
+            return;
+        }
+
         const string sessionId = "session-codex-turn-completed";
         const string cliThreadId = "thread-turn-completed";
         var tempRoot = Path.Combine(Path.GetTempPath(), "WebCodeCli.Tests", Guid.NewGuid().ToString("N"));
@@ -2753,6 +2825,12 @@ public class CliExecutorServiceTests
     [Fact]
     public async Task ExecuteStreamAsync_WhenCodexTurnFailedArrives_ReturnsFailureWithoutWaitingForTimeout()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            // 该测试用 cmd.exe / powershell.exe 充当假 CLI 进程，仅在 Windows 上可运行。
+            return;
+        }
+
         const string sessionId = "session-codex-turn-failed";
         const string upstreamError = "network retry exhausted";
         var tempRoot = Path.Combine(Path.GetTempPath(), "WebCodeCli.Tests", Guid.NewGuid().ToString("N"));
@@ -2831,6 +2909,12 @@ public class CliExecutorServiceTests
     [Fact]
     public async Task ExecuteStreamAsync_WhenAdapterProvidesDetailedFailure_ReturnsUpstreamErrorMessage()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            // 该测试用 cmd.exe / powershell.exe 充当假 CLI 进程，仅在 Windows 上可运行。
+            return;
+        }
+
         const string upstreamError = "unexpected status 402 Payment Required";
 
         var tool = new CliToolConfig
@@ -3372,6 +3456,12 @@ args = ["mcp", "serve"]
     [Fact]
     public async Task ExecuteStreamAsync_WhenManagedSessionHasPinnedSnapshot_ContinuesUsingPinnedProvider()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            // 该测试用 cmd.exe / powershell.exe 充当假 CLI 进程，仅在 Windows 上可运行。
+            return;
+        }
+
         const string sessionId = "session-pinned-snapshot";
         var tempRoot = Path.Combine(Path.GetTempPath(), "WebCodeCli.Tests", Guid.NewGuid().ToString("N"));
         var workspacePath = Path.Combine(tempRoot, "workspace");
@@ -3455,6 +3545,12 @@ args = ["mcp", "serve"]
     [Fact]
     public async Task ExecuteStreamAsync_WhenManagedCodexSessionHasPinnedSnapshot_UsesSessionScopedAuthSnapshot()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            // 该测试用 cmd.exe / powershell.exe 充当假 CLI 进程，仅在 Windows 上可运行。
+            return;
+        }
+
         const string sessionId = "session-pinned-auth-snapshot";
         var tempRoot = Path.Combine(Path.GetTempPath(), "WebCodeCli.Tests", Guid.NewGuid().ToString("N"));
         var workspacePath = Path.Combine(tempRoot, "workspace");
@@ -3573,6 +3669,12 @@ args = ["mcp", "serve"]
     [Fact]
     public async Task ExecuteStreamAsync_WhenManagedCodexSessionHasPinnedSnapshot_SetsCodeXHomeToSessionConfigDirectory()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            // 该测试用 cmd.exe / powershell.exe 充当假 CLI 进程，仅在 Windows 上可运行。
+            return;
+        }
+
         const string sessionId = "session-pinned-codex-home";
         var tempRoot = Path.Combine(Path.GetTempPath(), "WebCodeCli.Tests", Guid.NewGuid().ToString("N"));
         var workspacePath = Path.Combine(tempRoot, "workspace");
@@ -3692,6 +3794,12 @@ args = ["mcp", "serve"]
     [Fact]
     public async Task ExecuteStreamAsync_WhenManagedCodexSessionConfigContainsClaudeMcp_RemovesItFromProjectScopedConfig()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            // 该测试用 cmd.exe / powershell.exe 充当假 CLI 进程，仅在 Windows 上可运行。
+            return;
+        }
+
         const string sessionId = "session-codex-strip-claude-mcp";
         var tempRoot = Path.Combine(Path.GetTempPath(), "WebCodeCli.Tests", Guid.NewGuid().ToString("N"));
         var workspacePath = Path.Combine(tempRoot, "workspace");
@@ -3810,6 +3918,12 @@ args = ["mcp", "serve"]
     [Fact]
     public async Task ExecuteStreamAsync_WhenManagedCodexSessionResumesLegacyThread_CopiesRolloutIntoSessionCodeXHome()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            // 该测试用 cmd.exe / powershell.exe 充当假 CLI 进程，仅在 Windows 上可运行。
+            return;
+        }
+
         const string sessionId = "session-codex-legacy-rollout";
         const string cliThreadId = "019db9a3-19cf-7260-bece-1c08f337520a";
         var tempRoot = Path.Combine(Path.GetTempPath(), "WebCodeCli.Tests", Guid.NewGuid().ToString("N"));
@@ -3929,6 +4043,12 @@ args = ["mcp", "serve"]
     [Fact]
     public async Task ExecuteStreamAsync_WhenWorkspaceRolloutAlreadyHasNewerContent_PreservesWorkspaceCopy()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            // 该测试用 cmd.exe / powershell.exe 充当假 CLI 进程，仅在 Windows 上可运行。
+            return;
+        }
+
         const string sessionId = "session-codex-preserve-newer-rollout";
         const string cliThreadId = "019db9a3-19cf-7260-bece-1c08f337520a";
         var tempRoot = Path.Combine(Path.GetTempPath(), "WebCodeCli.Tests", Guid.NewGuid().ToString("N"));
@@ -4058,6 +4178,12 @@ args = ["mcp", "serve"]
     [Fact]
     public async Task ExecuteStreamAsync_WhenSourceRolloutHasNewerContent_UpdatesWorkspaceCopy()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            // 该测试用 cmd.exe / powershell.exe 充当假 CLI 进程，仅在 Windows 上可运行。
+            return;
+        }
+
         const string sessionId = "session-codex-refresh-rollout";
         const string cliThreadId = "019db9a3-19cf-7260-bece-1c08f337520a";
         var tempRoot = Path.Combine(Path.GetTempPath(), "WebCodeCli.Tests", Guid.NewGuid().ToString("N"));
@@ -4190,6 +4316,12 @@ args = ["mcp", "serve"]
     [Fact]
     public async Task SyncSessionCcSwitchSnapshotAsync_WhenCustomWorkspaceAlreadyHasCodexAuth_OverwritesItWithSyncedProviderAuth()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            // 该测试用 cmd.exe / powershell.exe 充当假 CLI 进程，仅在 Windows 上可运行。
+            return;
+        }
+
         const string sessionId = "session-custom-workspace-auth";
         var tempRoot = Path.Combine(Path.GetTempPath(), "WebCodeCli.Tests", Guid.NewGuid().ToString("N"));
         var customWorkspacePath = Path.Combine(tempRoot, "MMIS-Server");
@@ -4302,6 +4434,12 @@ args = ["mcp", "serve"]
     [Fact]
     public async Task ExecuteStreamAsync_WhenManagedCodexSessionHasLaunchOverride_PatchesAndRestoresSnapshotConfig()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            // 该测试用 cmd.exe / powershell.exe 充当假 CLI 进程，仅在 Windows 上可运行。
+            return;
+        }
+
         const string sessionId = "session-managed-codex-launch-override";
         const string baseConfigContent = "provider = \"provider-a\"\nmodel = \"provider-default\"\nmodel_reasoning_effort = \"medium\"\n";
         var tempRoot = Path.Combine(Path.GetTempPath(), "WebCodeCli.Tests", Guid.NewGuid().ToString("N"));
@@ -4507,6 +4645,12 @@ args = ["mcp", "serve"]
     [Fact]
     public void RewriteCodexLaunchToNode_WhenCommandIsCmdWrapper_RewritesToNodeJsEntry()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            // .cmd 包装脚本改写为 node 入口只在 Windows 生效，非 Windows 平台不适用。
+            return;
+        }
+
         var tempRoot = Path.Combine(Path.GetTempPath(), "WebCodeCli.Tests", Guid.NewGuid().ToString("N"));
         var npmRoot = Path.Combine(tempRoot, "npm");
         var codexCmdPath = Path.Combine(npmRoot, "codex.cmd");

@@ -200,18 +200,33 @@ public class GitServiceTests
         var repoPath = Path.Combine(Path.GetTempPath(), $"git-exec-{Guid.NewGuid():N}");
         Directory.CreateDirectory(repoPath);
         Repository.Init(repoPath);
-        var gitSpamPath = Path.Combine(repoPath, "spam.cmd");
+        var isWindows = OperatingSystem.IsWindows();
+        var gitSpamPath = Path.Combine(repoPath, isWindows ? "spam.cmd" : "spam.sh");
 
         try
         {
-            await File.WriteAllTextAsync(
-                gitSpamPath,
-                "@echo off\r\nfor /L %%i in (1,1,20000) do @echo err 1>&2\r\necho ok");
+            if (isWindows)
+            {
+                await File.WriteAllTextAsync(
+                    gitSpamPath,
+                    "@echo off\r\nfor /L %%i in (1,1,20000) do @echo err 1>&2\r\necho ok");
+            }
+            else
+            {
+                await File.WriteAllTextAsync(
+                    gitSpamPath,
+                    "#!/bin/sh\nfor i in $(seq 1 20000); do echo err 1>&2; done\necho ok\n");
+                File.SetUnixFileMode(
+                    gitSpamPath,
+                    UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            }
 
-            var escapedScriptPath = gitSpamPath.Replace("\\", "\\\\");
+            var aliasCommand = isWindows
+                ? $"!cmd //c call {gitSpamPath.Replace("\\", "\\\\")}"
+                : $"!sh {gitSpamPath}";
             using (var repo = new Repository(repoPath))
             {
-                repo.Config.Set("alias.spam", $"!cmd //c call {escapedScriptPath}");
+                repo.Config.Set("alias.spam", aliasCommand);
             }
 
             var service = new InspectableGitService();

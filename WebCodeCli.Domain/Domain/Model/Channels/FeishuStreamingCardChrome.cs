@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using WebCodeCli.Domain.Common;
 using WebCodeCli.Domain.Domain.Service.Adapters;
 
 namespace WebCodeCli.Domain.Domain.Model.Channels;
@@ -472,7 +473,7 @@ internal static class FeishuStreamingToolSummaryFormatter
         }
 
         var displayName = normalized.Contains('\\') || normalized.Contains('/')
-            ? Path.GetFileName(normalized)
+            ? CrossPlatformPath.GetLastSegment(normalized)
             : normalized;
         if (string.IsNullOrWhiteSpace(displayName))
         {

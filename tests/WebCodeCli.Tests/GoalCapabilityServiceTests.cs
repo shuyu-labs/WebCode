@@ -37,6 +37,14 @@ public sealed class GoalCapabilityServiceTests
             "--version",
             comSpec: @"C:\Windows\System32\cmd.exe");
 
+        if (!OperatingSystem.IsWindows())
+        {
+            // 非 Windows 平台不需要 cmd 包装，直接执行脚本路径。
+            Assert.Equal(@"E:\npm-global\codex.cmd", invocation.FileName);
+            Assert.Equal("--version", invocation.Arguments);
+            return;
+        }
+
         Assert.Equal(@"C:\Windows\System32\cmd.exe", invocation.FileName);
         Assert.Equal(@"/d /c """"E:\npm-global\codex.cmd"" --version""", invocation.Arguments);
     }
@@ -48,6 +56,14 @@ public sealed class GoalCapabilityServiceTests
             @"E:\npm-global\codex.ps1",
             "features list",
             powershellPath: "powershell.exe");
+
+        if (!OperatingSystem.IsWindows())
+        {
+            // 非 Windows 平台不需要 PowerShell 包装，直接执行脚本路径。
+            Assert.Equal(@"E:\npm-global\codex.ps1", invocation.FileName);
+            Assert.Equal("features list", invocation.Arguments);
+            return;
+        }
 
         Assert.Equal("powershell.exe", invocation.FileName);
         Assert.Equal(@"-NoProfile -ExecutionPolicy Bypass -File ""E:\npm-global\codex.ps1"" features list", invocation.Arguments);
