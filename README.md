@@ -41,6 +41,8 @@ Feishu reply delivery now works through cloud documents:
 - [外部会话导入与恢复](#外部会话导入与恢复)
 - [Codex `/goal` 快速目标能力](#codex-goal-快速目标能力)
 - [Superpowers 工作流](#superpowers-工作流)
+- [系统健康与指标](#系统健康与指标)
+- [CLI 目录](#cli-目录)
 - [Windows 安装包发布](#windows-安装包发布)
 - [`cc-switch` 托管模型](#cc-switch-托管模型)
 - [快速开始](#快速开始)
@@ -206,6 +208,28 @@ WebCode 是一个基于 `Blazor Server + .NET 10` 的 AI CLI 工作平台。它�
 - Release 说明 `RELEASE_NOTES.md`
 - 发布包页面：`https://github.com/lusile2024/WebCode/releases`
 
+## 系统健康与指标
+
+WebCode 0.2.15 起提供部署可观测能力，设计参考 Octopus 的归一化系统指标快照：
+
+- `GET /api/system/health`：匿名可访问，只返回状态、版本与运行时长，适合容器与反向代理探针
+- `GET /api/system/metrics`：需登录，返回 CPU、内存与进程摘要；可通过 `SystemMetrics:Enabled` 关闭
+- 活动栏“系统状态”入口（`/system`）：资源卡片、手动刷新与 10 秒自动刷新，支持中/英/日/韩界面
+
+主机版本、架构与主机名默认不暴露，需要显式配置 `SystemMetrics:IncludeHostDetails=true`。详见 [docs/system-health.md](./docs/system-health.md)。
+
+## CLI 目录
+
+0.2.16 起引入声明式 CLI 目录，用来在不写 C# 适配器的前提下接入更多 AI 编码 CLI：
+
+- 目录定义来自 Octopus（61 个 CLI，MIT，含署名与许可文本），以嵌入式资源随程序集分发
+- `CliCatalogService` 负责加载、本机安装探测与工具配置生成；`GenericCliAdapter` 负责参数组装
+- 已用本机 `--help` 实测验证、默认可用：`copilot`、`codebuddy`、`pi`
+- 未实测的规格（`gemini`、`qwen`、`aider`、`goose`、`crush`、`amp`）默认不暴露，需开启 `CliCatalog:IncludeUnverified`
+- 没有一次性执行规格的 CLI 不会出现在工具列表中（Octopus 目录面向交互式 PTY，不含这些参数）
+
+配置、扩展方式与已知限制详见 [docs/cli-catalog.md](./docs/cli-catalog.md)。
+
 ## `cc-switch` 托管模型
 
 从当前版本开始，`Claude Code`、`Codex`、`OpenCode` 这三类受管助手遵循同一套规则：
@@ -360,6 +384,19 @@ dotnet run --project WebCodeCli
 - [docs/CLI工具配置说明.md](./docs/CLI工具配置说明.md)
 - [docs/Codex配置说明.md](./docs/Codex配置说明.md)
 
+### 系统指标配置
+
+`appsettings.json` 中的 `SystemMetrics` 节控制指标接口：
+
+```json
+"SystemMetrics": {
+  "Enabled": true,
+  "IncludeHostDetails": false
+}
+```
+
+详见 [docs/system-health.md](./docs/system-health.md)。
+
 ### Docker 数据目录
 
 `docker-compose.yml` 默认会挂载这些目录：
@@ -448,6 +485,9 @@ WebCode/
 
 ## 常用文档
 
+- [CHANGELOG.md](./CHANGELOG.md)
+- [docs/system-health.md](./docs/system-health.md)
+- [docs/cli-catalog.md](./docs/cli-catalog.md)
 - [QUICKSTART.md](./QUICKSTART.md)
 - [DEPLOY_DOCKER.md](./DEPLOY_DOCKER.md)
 - [docs/QUICKSTART_CodeAssistant.md](./docs/QUICKSTART_CodeAssistant.md)

@@ -4,7 +4,24 @@
     "sessions": "会话",
     "projects": "项目",
     "tasks": "任务",
-    "settings": "设置"
+    "settings": "设置",
+    "systemStatus": "系统状态"
+  },
+  "systemStatus": {
+    "title": "系统状态",
+    "subtitle": "当前 WebCode 实例的运行健康与资源快照",
+    "health": "健康状态",
+    "version": "版本",
+    "uptime": "运行时长",
+    "cpu": "处理器",
+    "memory": "内存",
+    "hostDetails": "主机信息",
+    "refresh": "刷新",
+    "autoRefresh": "自动刷新（10 秒）",
+    "used": "已用",
+    "sampledAt": "采样时间",
+    "error": "加载系统指标失败",
+    "backToAssistant": "返回助手"
   },
   "sidePanel": {
     "tasksComingSoon": "任务管理即将推出",

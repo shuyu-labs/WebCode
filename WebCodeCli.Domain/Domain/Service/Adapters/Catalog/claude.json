@@ -1,0 +1,183 @@
+{
+  "schema": 1,
+  "id": "claude",
+  "name": "Claude Code",
+  "icon": "claude",
+  "homepage": "https://claude.com/claude-code",
+  "verified": true,
+  "detect": {
+    "executables": ["claude"],
+    "versionArgs": ["--version"],
+    "versionRegex": "^(\\d+\\.\\d+\\.\\d+)",
+    "fingerprint": "Claude Code",
+    "installHints": [
+      { "kind": "npm", "command": "npm i -g @anthropic-ai/claude-code" },
+      { "kind": "native", "command": "curl -fsSL https://claude.ai/install.sh | bash" }
+    ]
+  },
+  "capabilities": {
+    "model": {
+      "args": ["--model", "{value}"],
+      "allowCustom": true,
+      "options": [
+        { "id": "fable", "label": "Claude Fable 5.2", "note": "claude-fable-5-2" },
+        { "id": "opus", "label": "Claude Opus 5.5", "note": "claude-opus-5-5" },
+        { "id": "sonnet", "label": "Claude Sonnet 5.5", "note": "claude-sonnet-5-5" },
+        { "id": "haiku", "label": "Claude Haiku 5.5", "note": "claude-haiku-5-5" }
+      ],
+      "discover": { "kind": "anthropic" }
+    },
+    "effort": {
+      "label": "Effort",
+      "args": ["--effort", "{value}"],
+      "options": [
+        { "id": "low", "label": "Low" },
+        { "id": "medium", "label": "Medium" },
+        { "id": "high", "label": "High" },
+        { "id": "xhigh", "label": "Extra high" },
+        { "id": "max", "label": "Max" }
+      ],
+      // `claude --help` lists low/medium/high/xhigh/max but not which model accepts which; narrowing haiku to
+      // low/medium/high is inferred (design/05 example), not verified.
+      "perModel": { "haiku": ["low", "medium", "high"] }
+    },
+    "permission": {
+      "default": "default",
+      "modes": {
+        "default": { "args": [] },
+        "acceptEdits": { "args": ["--permission-mode", "acceptEdits"] },
+        "plan": { "args": ["--permission-mode", "plan"] },
+        "auto": { "args": ["--permission-mode", "auto"] },
+        "dontAsk": { "args": ["--permission-mode", "dontAsk"] },
+        "full": { "args": ["--dangerously-skip-permissions"], "danger": true }
+      }
+    },
+    "prompt": { "mode": "positional" },
+    "resume": { "continueLatest": ["--continue"], "byId": ["--resume", "{id}"] },
+    "additionalDirs": {
+      "mode": "variadic",
+      "args": ["--add-dir", "{value}"]
+    },
+    "extraArgs": true,
+    "env": {
+      "known": [
+        { "name": "CLAUDE_CONFIG_DIR", "label": "Config directory", "localized": { "zh-CN": { "label": "配置目录" } } },
+        { "name": "ANTHROPIC_BASE_URL", "label": "API base URL", "localized": { "zh-CN": { "label": "API 地址" } } },
+        { "name": "ANTHROPIC_API_KEY", "label": "API key", "secret": true, "localized": { "zh-CN": { "label": "API 密钥" } } },
+        { "name": "ANTHROPIC_AUTH_TOKEN", "label": "Auth token", "secret": true, "localized": { "zh-CN": { "label": "认证令牌" } } }
+      ],
+      "allowCustom": true
+    },
+    "features": [
+      { "id": "appendSystemPrompt", "type": "text", "label": "Append system prompt", "args": ["--append-system-prompt", "{value}"], "localized": { "zh-CN": { "label": "追加系统提示词" } } },
+      { "id": "mcpConfig", "type": "list", "label": "MCP config files", "args": ["--mcp-config", "{value}"], "localized": { "zh-CN": { "label": "MCP 配置文件" } } },
+      { "id": "strictMcp", "type": "bool", "label": "Use only the given MCP servers", "args": ["--strict-mcp-config"], "localized": { "zh-CN": { "label": "仅使用指定的 MCP 服务器" } } },
+      { "id": "settings", "type": "file", "label": "Extra settings", "args": ["--settings", "{value}"], "localized": { "zh-CN": { "label": "额外 settings 文件" } } },
+      { "id": "additionalDirsClaudeMd", "type": "bool", "label": "Load CLAUDE.md from additional directories", "description": "Sets CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1 so Claude reads CLAUDE.md from merged directories.", "env": "CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD", "envValue": "1", "localized": { "zh-CN": { "label": "加载附加目录的 CLAUDE.md", "description": "设置 CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1，使 Claude 读取合并目录中的 CLAUDE.md。" } } }
+    ]
+  },
+  // design/plugins/11-补充能力.md §1.2. The status line goes through --settings (it replaces the key, so the
+  // forwarder chains the user's own command); hooks go through --plugin-dir (expected to add to the user's hooks).
+  "probes": {
+    "account": {
+      "kind": "command",
+      "args": ["auth", "status", "--json"],
+      "parse": "json",
+      "select": ["subscriptionType", "planTier", "authMethod", "apiProvider", "loggedIn"],
+      "timeoutMs": 10000,
+      "minIntervalSec": 3600
+    }
+  },
+  "signals": {
+    "minVersion": "2.1.80",
+    "account": { "env": "CLAUDE_CONFIG_DIR", "default": "~/.claude" },
+    "attach": [
+      { "args": ["--settings", "{signalSettings}"], "note": "statusLine incl. refreshInterval is in the 2.1.322 settings schema; not yet run in a real session (13-P0 §4)" },
+      { "args": ["--plugin-dir", "{signalPluginDir}"], "note": "--plugin-dir is in 2.1.322 --help; whether plugin hooks add to the user's hooks is not yet checked (13-P0 §4)" }
+    ],
+    "channels": {
+      "statusline": { "via": "statusLine", "chainUserCommand": true, "refreshInterval": 30 },
+      "session-start": { "via": "hook", "event": "SessionStart" },
+      "prompt-submit": { "via": "hook", "event": "UserPromptSubmit" },
+      "permission-request": { "via": "hook", "event": "PermissionRequest" },
+      "notification": { "via": "hook", "event": "Notification" },
+      "stop": { "via": "hook", "event": "Stop" },
+      "stop-failure": { "via": "hook", "event": "StopFailure" },
+      "session-end": { "via": "hook", "event": "SessionEnd" },
+      // Subagents, for the cards under the session's row. Checked against 2.1.323: PreToolUse names the tool "Agent"
+      // ("Task" before) with tool_input.description, subagent_type and run_in_background; SubagentStart/Stop carry
+      // agent_id and agent_type. What a subagent is doing comes from its own transcript, not from a hook per tool.
+      "subagent-launch": { "via": "hook", "event": "PreToolUse", "matcher": "Agent|Task" },
+      "subagent-start": { "via": "hook", "event": "SubagentStart" },
+      "subagent-stop": { "via": "hook", "event": "SubagentStop" },
+      "subagent-failed": { "via": "hook", "event": "PostToolUseFailure", "matcher": "Agent|Task" }
+    },
+    "status": {
+      "working": ["prompt-submit"],
+      "waiting": ["permission-request", "notification"],
+      "done": ["stop"],
+      "error": ["stop-failure"]
+    },
+    "credentialFiles": [".credentials.json"]
+  },
+  "accounts": {
+    "mode": "envDir",
+    "env": "CLAUDE_CONFIG_DIR",
+    "defaultDir": "~/.claude",
+    "loginArgs": ["auth", "login", "--claudeai"],
+    "logoutArgs": ["auth", "logout"],
+    "unsetEnv": ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"],
+    "identityFile": {
+      "path": ".claude.json",
+      "fallbackHomePath": ".claude.json",
+      "kind": "jsonPaths",
+      "jsonPaths": ["oauthAccount.emailAddress", "oauthAccount.displayName", "oauthAccount.organizationName"]
+    }
+  },
+  "providerSupport": {
+    "protocols": ["anthropic"],
+    "strategy": "env",
+    "baseUrlEnv": "ANTHROPIC_BASE_URL",
+    "apiKeyEnv": "ANTHROPIC_AUTH_TOKEN",
+    "altApiKeyEnv": "ANTHROPIC_API_KEY",
+    "modelEnv": "ANTHROPIC_MODEL",
+    "tierModelEnvs": {
+      "flagship": "ANTHROPIC_DEFAULT_OPUS_MODEL",
+      "balanced": "ANTHROPIC_DEFAULT_SONNET_MODEL",
+      "fast": "ANTHROPIC_DEFAULT_HAIKU_MODEL"
+    },
+    "isolateConfigDirEnv": "CLAUDE_CONFIG_DIR",
+    "unsetEnv": ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"]
+  },
+  // A private --mcp-config file per item/lease under the cache directory; ${VAR} references keep the bearer token
+  // in the process environment instead of the file. Shipped since #57 and covered by CollabCredentialsTests.
+  "cliMcp": {
+    "mode": "claudeConfig",
+    "approveArgs": ["--allowedTools=mcp__octopus-collab,mcp__octopus_collab"],
+    "note": "--mcp-config with a private session file; Claude Code expands ${VAR} from the process environment. Offline tests only."
+  },
+  "acp": {
+    "mode": "adapter",
+    "dialect": "claude-acp",
+    "adapter": {
+      "registryId": "claude-acp",
+      "executables": [
+        "claude-agent-acp"
+      ],
+      "npxPackage": "@agentclientprotocol/claude-agent-acp",
+      "npxOmitOptionalWhenInstalled": true,
+      "nativeExecutableEnvVar": "CLAUDE_CODE_EXECUTABLE"
+    },
+    // claude-agent-acp 0.113 offers default/acceptEdits/plan plus auto and bypassPermissions when allowed
+    // (dist/session-mode.js buildAvailableModes). Mapping all of them lets Claude enforce the mode itself and folds
+    // its own "Mode" picker into Octopus's Permission picker instead of showing both. dontAsk is not offered.
+    "permissionStrategy": "agentMode",
+    "permissionModes": {
+      "default": "default",
+      "acceptEdits": "acceptEdits",
+      "plan": "plan",
+      "auto": "auto",
+      "full": "bypassPermissions"
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "dirac",
+  "name": "Dirac",
+  "icon": "dirac",
+  "homepage": "https://dirac.run",
+  "verified": false,
+  "detect": {
+    "executables": ["dirac"],
+    "versionArgs": ["--version"],
+    "versionRegex": "(\\d+\\.\\d+\\.\\d+)",
+    "installHints": [
+      { "kind": "npm", "command": "npm i -g dirac-cli" }
+    ]
+  },
+  "capabilities": {
+    "extraArgs": true,
+    "env": { "allowCustom": true }
+  },
+  "acp": {
+    "mode": "adapter",
+    "dialect": "generic",
+    "adapter": {
+      "registryId": "dirac",
+      "executables": ["dirac"],
+      "args": ["--acp"],
+      "npxPackage": "dirac-cli",
+      "npxArgs": ["--acp"]
+    }
+  },
+  "providerSupport": {
+    "protocols": [
+      "openaiChat",
+      "anthropic",
+      "gemini"
+    ],
+    "strategy": "env",
+    "baseUrlEnv": "DIRAC_BASE_URL",
+    "apiKeyEnv": "DIRAC_API_KEY",
+    "modelEnv": "DIRAC_MODEL",
+    "isolateConfigDirEnv": "DIRAC_DIR",
+    "protocolExtraEnv": {
+      "openaiChat": {
+        "DIRAC_PROVIDER": "openai"
+      },
+      "anthropic": {
+        "DIRAC_PROVIDER": "anthropic"
+      },
+      "gemini": {
+        "DIRAC_PROVIDER": "gemini"
+      }
+    },
+    "unsetEnv": [
+      "DIRAC_API_KEY",
+      "DIRAC_BASE_URL",
+      "OPENAI_API_KEY",
+      "ANTHROPIC_API_KEY",
+      "GEMINI_API_KEY"
+    ]
+  }
+}

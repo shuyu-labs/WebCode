@@ -1,0 +1,47 @@
+<Project>
+  <!-- 集中式包版本管理（借鉴 Octopus）：所有 NuGet 版本只在此文件维护，csproj 不再写 Version。
+       保持现有版本不变，仅在确需升级时在此处统一调整。 -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Web 应用 -->
+    <PackageVersion Include="Swashbuckle.AspNetCore" Version="6.6.2" />
+    <PackageVersion Include="Markdig" Version="0.44.0" />
+    <PackageVersion Include="BlazorMonaco" Version="3.4.0" />
+    <PackageVersion Include="System.Data.SQLite.Core" Version="1.0.119" />
+    <PackageVersion Include="Yarp.ReverseProxy" Version="2.3.0" />
+
+    <!-- 领域层 -->
+    <PackageVersion Include="AutoMapper" Version="8.1.0" />
+    <PackageVersion Include="Polly" Version="8.5.2" />
+    <PackageVersion Include="SqlSugar" Version="5.1.4.207" />
+    <PackageVersion Include="SqlSugarCore" Version="5.1.4.189" />
+    <PackageVersion Include="FeishuNetSdk" Version="4.0.0" />
+    <PackageVersion Include="FeishuNetSdk.WebSocket" Version="4.0.0" />
+    <PackageVersion Include="Serilog" Version="4.1.0" />
+    <PackageVersion Include="Serilog.Sinks.Console" Version="6.0.0" />
+    <PackageVersion Include="Serilog.Sinks.File" Version="6.0.0" />
+    <PackageVersion Include="Serilog.Extensions.Logging" Version="8.0.1-dev-10398" />
+    <PackageVersion Include="Serilog.Settings.Configuration" Version="8.0.4" />
+    <PackageVersion Include="Serilog.Sinks.Seq" Version="8.0.0" />
+    <PackageVersion Include="Serilog.Sinks.OpenTelemetry" Version="4.1.1" />
+    <PackageVersion Include="LibGit2Sharp" Version="0.31.0" />
+    <PackageVersion Include="DiffPlex" Version="1.9.0" />
+    <PackageVersion Include="Quartz" Version="3.13.1" />
+    <PackageVersion Include="Quartz.Extensions.Hosting" Version="3.13.1" />
+    <PackageVersion Include="YamlDotNet" Version="16.3.0" />
+
+    <!-- 与运行时版本挂钩的 Microsoft 包：统一用 NetVersion，避免四处漂移 -->
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="$(NetVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="$(NetVersion)" />
+    <PackageVersion Include="Microsoft.JSInterop" Version="$(NetVersion)" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components" Version="$(NetVersion)" />
+
+    <!-- 测试（两个测试项目历史框架不同：集中版本 + VersionOverride 保持各自原行为） -->
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageVersion Include="xunit" Version="2.9.2" />
+    <PackageVersion Include="xunit.v3" Version="3.0.0" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.3" />
+  </ItemGroup>
+</Project>

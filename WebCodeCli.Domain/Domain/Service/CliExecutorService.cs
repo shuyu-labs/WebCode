@@ -2168,6 +2168,7 @@ public class CliExecutorService : ICliExecutorService
     public List<CliToolConfig> GetAvailableTools(string? username = null)
     {
         var enabledTools = FilterCcSwitchLaunchReadyTools(_options.Tools.Where(t => t.Enabled));
+        AppendCatalogTools(enabledTools);
         var resolvedUsername = ResolveUsernameForToolOperation(username);
         if (string.IsNullOrWhiteSpace(resolvedUsername))
         {
@@ -5418,6 +5419,29 @@ public class CliExecutorService : ICliExecutorService
         {
             _logger.LogWarning(ex, "璇诲彇 cc-switch 宸ュ叿鐘舵€佸け璐? {ToolId}", normalizedToolId);
             return $"CLI tool {normalizedToolId} depends on cc-switch, but the current status could not be read.";
+        }
+    }
+
+    /// <summary>
+    /// 把声明式目录中的 CLI 追加到可用工具列表（配置里已定义的 Id 不会被覆盖）。
+    /// 目录服务未注册或出错时静默回退到仅配置工具，避免影响既有流程。
+    /// </summary>
+    private void AppendCatalogTools(List<CliToolConfig> tools)
+    {
+        try
+        {
+            var catalog = _serviceProvider?.GetService<ICliCatalogService>();
+            if (catalog == null)
+            {
+                return;
+            }
+
+            var existingIds = tools.Select(tool => tool.Id).ToList();
+            tools.AddRange(catalog.GetCatalogToolConfigs(existingIds));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "合并 CLI 目录工具失败，仅使用配置中的工具");
         }
     }
 

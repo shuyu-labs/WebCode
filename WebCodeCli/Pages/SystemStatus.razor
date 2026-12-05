@@ -1,0 +1,111 @@
+@page "/system"
+@namespace WebCodeCli.Pages
+@using System.Globalization
+@using WebCodeCli.Domain.Domain.Service
+@inject HttpClient Http
+@inject NavigationManager NavigationManager
+
+<PageTitle>@T("systemStatus.title")</PageTitle>
+
+<div class="min-h-screen bg-gray-50 p-6">
+    <div class="max-w-5xl mx-auto">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h1 class="text-2xl font-semibold text-gray-800">@T("systemStatus.title")</h1>
+                <p class="text-sm text-gray-500 mt-1">@T("systemStatus.subtitle")</p>
+            </div>
+            <button class="px-3 py-2 text-sm rounded border border-gray-300 bg-white hover:bg-gray-100"
+                    @onclick="@(() => NavigationManager.NavigateTo("/code-assistant"))">
+                @T("systemStatus.backToAssistant")
+            </button>
+        </div>
+
+        @if (!string.IsNullOrEmpty(_error))
+        {
+            <div class="mb-4 px-4 py-3 rounded bg-red-50 border border-red-200 text-sm text-red-700">
+                @_error
+            </div>
+        }
+
+        @if (_snapshot != null)
+        {
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white rounded-lg shadow p-5 border border-gray-100">
+                    <h2 class="text-sm font-medium text-gray-500">@T("systemStatus.health")</h2>
+                    <div class="mt-2 flex items-center gap-3">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                            @_snapshot.Health.Status
+                        </span>
+                        <span class="text-gray-400">@T("systemStatus.version"): @_snapshot.Health.Version</span>
+                    </div>
+                    <div class="mt-3 text-sm text-gray-600">
+                        @T("systemStatus.uptime"): @SystemMetricsFormatters.FormatUptime(_snapshot.Health.UptimeSeconds)
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow p-5 border border-gray-100">
+                    <h2 class="text-sm font-medium text-gray-500">@T("systemStatus.hostDetails")</h2>
+                    <div class="mt-2 text-sm text-gray-700 space-y-1">
+                        <div>OS: @_snapshot.Host.Os</div>
+                        @if (!string.IsNullOrEmpty(_snapshot.Host.Architecture))
+                        {
+                            <div>Arch: @_snapshot.Host.Architecture</div>
+                        }
+                        @if (!string.IsNullOrEmpty(_snapshot.Host.OsVersion))
+                        {
+                            <div>Version: @_snapshot.Host.OsVersion</div>
+                        }
+                        @if (!string.IsNullOrEmpty(_snapshot.Host.Hostname))
+                        {
+                            <div>Host: @_snapshot.Host.Hostname</div>
+                        }
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow p-5 border border-gray-100">
+                    <h2 class="text-sm font-medium text-gray-500">@T("systemStatus.cpu")</h2>
+                    <div class="mt-2 text-2xl font-semibold text-gray-800">@_snapshot.Cpu.LogicalProcessorCount</div>
+                    <div class="mt-1 text-xs text-gray-500">
+                        threads: @_snapshot.Cpu.ProcessThreads · cpu time: @_snapshot.Cpu.ProcessCpuSeconds.ToString("0.00")s
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow p-5 border border-gray-100">
+                    <h2 class="text-sm font-medium text-gray-500">@T("systemStatus.memory")</h2>
+                    <div class="mt-2 text-2xl font-semibold text-gray-800">
+                        @SystemMetricsFormatters.FormatBytes(_snapshot.Memory.UsedBytes)
+                        <span class="text-sm font-normal text-gray-500">/ @SystemMetricsFormatters.FormatBytes(_snapshot.Memory.TotalBytes)</span>
+                    </div>
+                    <div class="mt-2 h-2 w-full bg-gray-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-blue-500 rounded-full"
+                             style="width: @(_snapshot.Memory.UsedPercent.ToString("0.#", CultureInfo.InvariantCulture))%"></div>
+                    </div>
+                    <div class="mt-1 text-xs text-gray-500">
+                        @T("systemStatus.used") @_snapshot.Memory.UsedPercent.ToString("0.#", CultureInfo.InvariantCulture)% ·
+                        process: @SystemMetricsFormatters.FormatBytes(_snapshot.Memory.ProcessWorkingSetBytes) ·
+                        GC: @SystemMetricsFormatters.FormatBytes(_snapshot.Memory.GcHeapBytes)
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-gray-500">
+                <span>
+                    @T("systemStatus.sampledAt"):
+                    @DateTimeOffset.FromUnixTimeMilliseconds(_snapshot.SampledAtMs).LocalDateTime.ToString("g")
+                    · @_snapshot.DurationMs ms
+                </span>
+                <div class="flex items-center gap-4">
+                    <label class="inline-flex items-center gap-2">
+                        <input type="checkbox" checked="@_autoRefresh" @onchange="ToggleAutoRefreshAsync" />
+                        @T("systemStatus.autoRefresh")
+                    </label>
+                    <button class="px-3 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+                            disabled="@_isLoading"
+                            @onclick="LoadAsync">
+                        @T("systemStatus.refresh")
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "autohand",
+  "name": "Autohand Code",
+  "icon": "autohand",
+  "homepage": "https://github.com/autohandai/code-cli",
+  "verified": false,
+  "detect": {
+    "executables": ["autohand"],
+    "versionArgs": ["--version"],
+    "versionRegex": "(\\d+\\.\\d+\\.\\d+)",
+    "installHints": [
+      { "kind": "script", "command": "curl -fsSL https://autohand.ai/install.sh | bash" }
+    ]
+  },
+  "capabilities": {
+    "permission": {
+      "default": "default",
+      "modes": {
+        "default": { "args": [] },
+        "auto": { "args": ["--auto"] },
+        "full": { "args": ["--yolo"], "danger": true }
+      }
+    },
+    "prompt": { "mode": "positional" },
+    "extraArgs": true,
+    "env": { "allowCustom": true }
+  },
+  "acp": {
+    "mode": "native",
+    "args": ["--acp"],
+    "dialect": "generic",
+    "adapter": {
+      "registryId": "autohand"
+    }
+  },
+  "providerSupport": {
+    "protocols": [
+      "openaiChat"
+    ],
+    "strategy": "env",
+    "baseUrlEnv": "AUTOHAND_API_URL",
+    "apiKeyEnv": "AUTOHAND_API_KEY",
+    "protocolExtraEnv": {
+      "openaiChat": {
+        "AUTOHAND_PROVIDER": "custom"
+      }
+    },
+    "unsetEnv": [
+      "AUTOHAND_API_KEY",
+      "AUTOHAND_API_URL"
+    ]
+  }
+}

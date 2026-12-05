@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "id": "kimi",
+  "name": "Kimi Code CLI",
+  "icon": "kimi",
+  "homepage": "https://code.kimi.com",
+  "verified": false,
+  "detect": {
+    "executables": ["kimi"],
+    "versionArgs": ["--version"],
+    "versionRegex": "(\\d+\\.\\d+\\.\\d+)",
+    "installHints": [
+      { "kind": "script", "command": "curl -fsSL https://code.kimi.com/kimi-code/install.sh | bash" },
+      { "kind": "npm", "command": "npm i -g @moonshot-ai/kimi-code" }
+    ]
+  },
+  "capabilities": {
+    "model": {
+      "args": ["-m", "{value}"],
+      "allowCustom": true,
+      "options": []
+    },
+    "permission": {
+      "default": "default",
+      "modes": {
+        "default": { "args": [] },
+        "plan": { "args": ["--plan"] },
+        "auto": { "args": ["--yolo"] },
+        "full": { "args": ["--auto"], "danger": true }
+      }
+    },
+    "resume": { "continueLatest": ["-c"] },
+    "additionalDirs": { "mode": "repeat", "args": ["--add-dir", "{value}"] },
+    "extraArgs": true,
+    "env": {
+      "known": [
+        { "name": "KIMI_CODE_HOME", "label": "Config directory", "localized": { "zh-CN": { "label": "配置目录" } } }
+      ],
+      "allowCustom": true
+    }
+  },
+  "accounts": {
+    "mode": "envDir",
+    "env": "KIMI_CODE_HOME",
+    "defaultDir": "~/.kimi-code",
+    "loginArgs": ["login"]
+  },
+  "acp": {
+    "mode": "native",
+    "args": [
+      "acp"
+    ],
+    "dialect": "kimi",
+    "minVersion": "2.5.0",
+    "permissionStrategy": "agentMode",
+    "permissionModes": {
+      "default": "default",
+      "auto": "yolo",
+      "full": "auto"
+    }
+  },
+  "providerSupport": {
+    "protocols": [
+      "openaiChat",
+      "openaiResponses",
+      "anthropic"
+    ],
+    "strategy": "kimiHomeOverlay",
+    "unsetEnv": [
+      "KIMI_API_KEY",
+      "KIMI_BASE_URL"
+    ]
+  }
+}

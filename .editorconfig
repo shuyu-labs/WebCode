@@ -1,0 +1,59 @@
+# WebCode 代码风格约定（参考 Octopus 的 .editorconfig 精简而来）
+# 说明：当前存量代码仍有较多格式差异，因此风格规则默认只给 suggestion，
+#       不参与编译告警，避免一次性产生数百条警告。后续可逐步收紧。
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{md,json,yml,yaml}]
+indent_size = 2
+
+[*.{csproj,props,targets}]
+indent_size = 2
+
+[*.{cs,csx}]
+# using 指令
+dotnet_sort_system_directives_first = true
+csharp_using_directive_placement = outside_namespace:suggestion
+
+# 命名：接口 I 前缀、私有字段下划线前缀
+dotnet_naming_rule.interfaces_should_have_i_prefix.severity = suggestion
+dotnet_naming_rule.interfaces_should_have_i_prefix.symbols = interface_symbols
+dotnet_naming_rule.interfaces_should_have_i_prefix.style = i_prefix_style
+dotnet_naming_symbols.interface_symbols.applicable_kinds = interface
+dotnet_naming_style.i_prefix_style.required_prefix = I
+dotnet_naming_style.i_prefix_style.capitalization = pascal_case
+
+dotnet_naming_rule.private_fields_should_have_underscore.severity = suggestion
+dotnet_naming_rule.private_fields_should_have_underscore.symbols = private_field_symbols
+dotnet_naming_rule.private_fields_should_have_underscore.style = underscore_style
+dotnet_naming_symbols.private_field_symbols.applicable_kinds = field
+dotnet_naming_symbols.private_field_symbols.applicable_accessibilities = private
+dotnet_naming_style.underscore_style.required_prefix = _
+dotnet_naming_style.underscore_style.capitalization = camel_case
+
+# 表达式级偏好
+csharp_style_var_for_built_in_types = true:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_expression_bodied_methods = when_on_single_line:suggestion
+csharp_style_expression_bodied_properties = when_on_single_line:suggestion
+csharp_prefer_braces = true:suggestion
+dotnet_style_prefer_auto_properties = true:suggestion
+dotnet_style_qualification_for_field = false:suggestion
+dotnet_style_qualification_for_property = false:suggestion
+
+# 空白与换行
+csharp_new_line_before_open_brace = all
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+csharp_indent_case_contents = true
+csharp_indent_switch_labels = true
+
+[*.razor]
+indent_size = 4

@@ -55,11 +55,27 @@ public sealed class LocalizationServiceTests : IDisposable
     [Fact]
     public void ServiceWorker_UsesNetworkFirstForLocalizationResources()
     {
-        var content = File.ReadAllText(@"D:\VSWorkshop\WebCode\WebCodeCli\wwwroot\service-worker.js");
+        var content = File.ReadAllText(ResolveRepoPath("WebCodeCli", "wwwroot", "service-worker.js"));
 
         Assert.Contains("'/Resources/Localization/'", content);
         Assert.DoesNotContain("'/Resources/Localization/zh-CN.json'", content);
         Assert.DoesNotContain("'/Resources/Localization/en-US.json'", content);
+    }
+
+    private static string ResolveRepoPath(params string[] segments)
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory != null && !File.Exists(Path.Combine(directory.FullName, "WebCodeCli.sln")))
+        {
+            directory = directory.Parent;
+        }
+
+        if (directory == null)
+        {
+            throw new DirectoryNotFoundException("找不到包含 WebCodeCli.sln 的仓库根目录。");
+        }
+
+        return Path.Combine(new[] { directory.FullName }.Concat(segments).ToArray());
     }
 
     public void Dispose()

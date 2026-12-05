@@ -55,6 +55,13 @@
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
             </svg>
+        </button>        <!-- 系统状态 -->
+        <button class="activity-bar-item @GetItemClass(SystemKey)"
+                @onclick="@(() => HandleItemClick(SystemKey))"
+                title="@SystemTitle">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 12h4l3-8 4 16 3-8h4"></path>
+            </svg>
         </button>
     </div>
 
@@ -79,6 +86,7 @@
     private const string ProjectsKey = "projects";
     private const string ContextKey = "context";
     private const string TasksKey = "tasks";
+    private const string SystemKey = "system";
     private const string SettingsKey = "settings";
 
     [Parameter] public string ActiveItem { get; set; } = "chat";
@@ -91,6 +99,7 @@
     [Parameter] public string ProjectsTitle { get; set; } = "项目管理";
     [Parameter] public string ContextTitle { get; set; } = "上下文";
     [Parameter] public string TasksTitle { get; set; } = "任务管理";
+    [Parameter] public string SystemTitle { get; set; } = "系统状态";
     [Parameter] public string SettingsTitle { get; set; } = "设置";
 
     private string GetItemClass(string itemKey)

@@ -4,7 +4,24 @@
     "sessions": "Sessions",
     "projects": "Projects",
     "tasks": "Tasks",
-    "settings": "Settings"
+    "settings": "Settings",
+    "systemStatus": "System Status"
+  },
+  "systemStatus": {
+    "title": "System Status",
+    "subtitle": "Runtime health and resource snapshot of this WebCode instance",
+    "health": "Health",
+    "version": "Version",
+    "uptime": "Uptime",
+    "cpu": "CPU",
+    "memory": "Memory",
+    "hostDetails": "Host",
+    "refresh": "Refresh",
+    "autoRefresh": "Auto refresh (10s)",
+    "used": "used",
+    "sampledAt": "Sampled at",
+    "error": "Failed to load system metrics",
+    "backToAssistant": "Back to Assistant"
   },
   "sidePanel": {
     "tasksComingSoon": "Tasks Coming Soon",

@@ -5345,6 +5345,13 @@ public partial class CodeAssistant : ComponentBase, IAsyncDisposable
     /// </summary>
     private async Task HandleMenuItemChange(string menuItem)
     {
+        // 系统状态：独立页面，直接导航
+        if (menuItem == "system")
+        {
+            NavigationManager.NavigateTo("/system");
+            return;
+        }
+
         // 模板库：直接弹窗，不显示侧边栏
         if (menuItem == "templates")
         {

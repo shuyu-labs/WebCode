@@ -4,7 +4,24 @@
     "sessions": "セッション",
     "projects": "プロジェクト",
     "tasks": "タスク",
-    "settings": "設定"
+    "settings": "設定",
+    "systemStatus": "システム状態"
+  },
+  "systemStatus": {
+    "title": "システム状態",
+    "subtitle": "この WebCode インスタンスの稼働状況とリソース快照",
+    "health": "稼働状態",
+    "version": "バージョン",
+    "uptime": "稼働時間",
+    "cpu": "CPU",
+    "memory": "メモリ",
+    "hostDetails": "ホスト情報",
+    "refresh": "更新",
+    "autoRefresh": "自動更新（10 秒）",
+    "used": "使用済み",
+    "sampledAt": "サンプリング時刻",
+    "error": "システム指標の読み込みに失敗しました",
+    "backToAssistant": "アシスタントに戻る"
   },
   "sidePanel": {
     "tasksComingSoon": "タスク管理は近日公開",

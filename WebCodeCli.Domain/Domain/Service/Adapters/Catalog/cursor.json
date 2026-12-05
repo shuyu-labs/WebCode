@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "id": "cursor",
+  "name": "Cursor Agent",
+  "icon": "cursor",
+  "homepage": "https://cursor.com/cli",
+  "verified": true,
+  "detect": {
+    "executables": ["cursor-agent"],
+    "versionArgs": ["--version"],
+    "versionRegex": "^(\\d{4}\\.\\d+\\.\\d+)",
+    "extraDirs": ["~/.local/bin"],
+    "installHints": [
+      { "kind": "script", "command": "curl https://cursor.com/install -fsS | bash" }
+    ]
+  },
+  "capabilities": {
+    "model": {
+      "args": ["--model", "{value}"],
+      "allowCustom": true,
+      "options": [
+        { "id": "auto", "label": "Auto" },
+        { "id": "composer-2.5", "label": "Composer 2.5" },
+        { "id": "claude-opus-5-5-high", "label": "Claude Opus 5.5 (High)" },
+        { "id": "gpt-5.3-codex", "label": "Codex 5.3" }
+      ],
+      "discover": { "args": ["models"], "parser": "idDashLabel" }
+    },
+    "permission": {
+      "default": "default",
+      "modes": {
+        "default": { "args": [] },
+        "plan": { "args": ["--plan"] },
+        "auto": { "args": ["--auto-review"] },
+        "full": { "args": ["--yolo"], "danger": true }
+      }
+    },
+    "prompt": { "mode": "positional" },
+    "resume": { "continueLatest": ["--continue"] },
+    "extraArgs": true,
+    "env": {
+      "known": [
+        { "name": "CURSOR_API_KEY", "label": "API key", "secret": true, "localized": { "zh-CN": { "label": "API 密钥" } } },
+        { "name": "CURSOR_API_ENDPOINT", "label": "API endpoint", "localized": { "zh-CN": { "label": "API 端点" } } }
+      ],
+      "allowCustom": true
+    }
+  },
+  // Cursor has no status line; only hooks. 2026.08.11 has --plugin-dir and its bundle reads a plugin's
+  // .cursor-plugin/plugin.json and hooks/hooks.json ({"version":1,"hooks":{…}}), but no real session has run it.
+  // Hooks get the reply {} because beforeSubmitPrompt blocks only on "continue": false.
+  "signals": {
+    "minVersion": "2026.08.11",
+    "attach": [
+      { "args": ["--plugin-dir", "{signalPluginDir}"], "note": "plugin hooks loaded from --plugin-dir: read from the 2026.08.11 bundle, not yet run (research §3.2)" }
+    ],
+    "channels": {
+      "session-start": { "via": "hook", "event": "sessionStart" },
+      "prompt-submit": { "via": "hook", "event": "beforeSubmitPrompt" },
+      "stop": { "via": "hook", "event": "stop" },
+      "session-end": { "via": "hook", "event": "sessionEnd" }
+    },
+    "status": {
+      "working": ["prompt-submit"],
+      "done": ["stop"]
+    }
+  },
+  "probes": {
+    // The output also carries the user's email; only the tier leaves Octopus.
+    "account": {
+      "kind": "command",
+      "args": ["about", "--format", "json"],
+      "parse": "json",
+      "select": ["subscriptionTier"],
+      "minIntervalSec": 86400
+    }
+  },
+  // A private --plugin-dir plugin: .cursor-plugin/plugin.json points at mcp.json, whose ${env:...} references are
+  // resolved from the CLI process environment. Live-verified on 2026.11.30-6facbbb: repeated --plugin-dir flags load
+  // the signal-hook plugin and this MCP plugin together when both flags precede the positional prompt. Do not add
+  // --approve-mcps here: it approves every MCP server, not just Octopus's first-party IPC lease.
+  "cliMcp": {
+    "mode": "cursorPlugin",
+    "minVersion": "2026.11.30",
+    "note": "Private per-session --plugin-dir plugin with mcp.json and ${env:...}; repeated plugin flags and positional-prompt ordering live-verified on cursor-agent 2026.11.30-6facbbb."
+  },
+  "acp": {
+    "mode": "native",
+    "args": [
+      "--disable-auto-update",
+      "acp"
+    ],
+    "dialect": "cursor"
+  }
+}

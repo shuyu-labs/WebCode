@@ -4,7 +4,24 @@
     "sessions": "세션",
     "projects": "프로젝트",
     "tasks": "작업",
-    "settings": "설정"
+    "settings": "설정",
+    "systemStatus": "시스템 상태"
+  },
+  "systemStatus": {
+    "title": "시스템 상태",
+    "subtitle": "이 WebCode 인스턴스의 실행 상태 및 리소스 스냅샷",
+    "health": "상태",
+    "version": "버전",
+    "uptime": "가동 시간",
+    "cpu": "CPU",
+    "memory": "메모리",
+    "hostDetails": "호스트 정보",
+    "refresh": "새로고침",
+    "autoRefresh": "자동 새로고침 (10초)",
+    "used": "사용 중",
+    "sampledAt": "샘플링 시각",
+    "error": "시스템 지표를 불러오지 못했습니다",
+    "backToAssistant": "어시스턴트로 돌아가기"
   },
   "sidePanel": {
     "tasksComingSoon": "작업 관리 곧 출시 예정",

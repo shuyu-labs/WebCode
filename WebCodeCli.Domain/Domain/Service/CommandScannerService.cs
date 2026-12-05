@@ -179,23 +179,37 @@ public class CommandScannerService : IDisposable
 
     private void ScanDirectory(CommandScanDirectory directory)
     {
-        var mdFiles = Directory.EnumerateFiles(directory.Path, "*.md", SearchOption.AllDirectories)
-            .Where(IsSupportedCommandMarkdown);
-
-        foreach (var file in mdFiles)
+        // 不跟随符号链接/目录联接：既能避免“不受信任的装入点”导致启动崩溃，
+        // 也防止扫描到用户显式链接到工作区之外的目录。
+        var enumerationOptions = new EnumerationOptions
         {
-            try
+            RecurseSubdirectories = true,
+            AttributesToSkip = FileAttributes.ReparsePoint
+        };
+
+        try
+        {
+            foreach (var file in Directory.EnumerateFiles(directory.Path, "*.md", enumerationOptions)
+                         .Where(IsSupportedCommandMarkdown))
             {
-                var commandInfo = ParseMarkdownDocument(file, directory);
-                if (commandInfo != null)
+                try
                 {
-                    _commandCache[BuildCacheKey(commandInfo)] = commandInfo;
+                    var commandInfo = ParseMarkdownDocument(file, directory);
+                    if (commandInfo != null)
+                    {
+                        _commandCache[BuildCacheKey(commandInfo)] = commandInfo;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"解析命令文档失败 {file}: {ex.Message}");
                 }
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"解析命令文档失败 {file}: {ex.Message}");
-            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // 单个目录不可访问不应影响整个应用启动。
+            Console.WriteLine($"跳过命令目录 {directory.Path}: {ex.Message}");
         }
     }
 

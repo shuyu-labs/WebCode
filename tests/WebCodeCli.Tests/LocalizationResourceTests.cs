@@ -7,9 +7,25 @@ public sealed class LocalizationResourceTests
 {
     public static TheoryData<string> ZhCnFiles => new()
     {
-        @"D:\VSWorkshop\WebCode\WebCodeCli\Resources\Localization\zh-CN.json",
-        @"D:\VSWorkshop\WebCode\WebCodeCli\wwwroot\Resources\Localization\zh-CN.json"
+        ResolveRepoPath("WebCodeCli", "Resources", "Localization", "zh-CN.json"),
+        ResolveRepoPath("WebCodeCli", "wwwroot", "Resources", "Localization", "zh-CN.json")
     };
+
+    private static string ResolveRepoPath(params string[] segments)
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory != null && !File.Exists(Path.Combine(directory.FullName, "WebCodeCli.sln")))
+        {
+            directory = directory.Parent;
+        }
+
+        if (directory == null)
+        {
+            throw new DirectoryNotFoundException("找不到包含 WebCodeCli.sln 的仓库根目录。");
+        }
+
+        return Path.Combine(new[] { directory.FullName }.Concat(segments).ToArray());
+    }
 
     [Theory]
     [MemberData(nameof(ZhCnFiles))]

@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "tools": [
+    {
+      "id": "copilot",
+      "verified": true,
+      "notes": "实测 copilot --help：-p/--prompt 为非交互模式（执行后退出）；--allow-all 放开工具/路径/URL 权限（非交互下无法询问，默认会拒绝工具请求）；--continue 恢复最近会话；--model 指定模型；--no-color 关闭颜色。模板中的 {prompt}/{model} 必须用双引号包裹。",
+      "argumentTemplate": "-p \"{prompt}\" --allow-all --no-color",
+      "resumeArgumentTemplate": "-p \"{prompt}\" --allow-all --no-color --continue",
+      "modelArgumentTemplate": "--model \"{model}\""
+    },
+    {
+      "id": "codebuddy",
+      "verified": true,
+      "notes": "实测 codebuddy --help：-p/--print 非交互输出；--output-format text；-y/--dangerously-skip-permissions 跳过权限确认；-c/--continue 继续最近会话；--model 指定模型；prompt 为位置参数。",
+      "argumentTemplate": "-p --output-format text -y \"{prompt}\"",
+      "resumeArgumentTemplate": "-p --output-format text -y -c \"{prompt}\"",
+      "modelArgumentTemplate": "--model \"{model}\""
+    },
+    {
+      "id": "pi",
+      "verified": true,
+      "notes": "实测 pi --help：--print/-p 非交互（处理后退出）；--mode text 输出文本；--continue/-c 继续当前目录最近会话；--model 指定模型；prompt 为位置参数。注意：help 中未见全局跳过权限开关，非交互下的工具权限取决于工具自身策略，必要时用 --tools/--exclude-tools 调整。",
+      "argumentTemplate": "-p --mode text \"{prompt}\"",
+      "resumeArgumentTemplate": "-p --mode text --continue \"{prompt}\"",
+      "modelArgumentTemplate": "--model \"{model}\""
+    },
+    {
+      "id": "gemini",
+      "verified": false,
+      "notes": "未在本机实测。请先执行 gemini --help 核对：非交互参数、权限/审批模式与恢复参数，确认后再开启 CliCatalog:IncludeUnverified。",
+      "argumentTemplate": "-p \"{prompt}\"",
+      "resumeArgumentTemplate": "-p \"{prompt}\" --continue",
+      "modelArgumentTemplate": "--model \"{model}\""
+    },
+    {
+      "id": "qwen",
+      "verified": false,
+      "notes": "未在本机实测（Qwen Code 与 Gemini CLI 同源，参数可能相近）。请先执行 qwen --help 核对。",
+      "argumentTemplate": "-p \"{prompt}\"",
+      "resumeArgumentTemplate": "-p \"{prompt}\" --continue",
+      "modelArgumentTemplate": "--model \"{model}\""
+    },
+    {
+      "id": "aider",
+      "verified": false,
+      "notes": "未在本机实测。请先执行 aider --help 核对一次性消息参数与自动确认开关。",
+      "argumentTemplate": "--message \"{prompt}\"",
+      "modelArgumentTemplate": "--model \"{model}\""
+    },
+    {
+      "id": "goose",
+      "verified": false,
+      "notes": "未在本机实测。请先执行 goose run --help 核对文本参数与无交互开关。",
+      "argumentTemplate": "run -t \"{prompt}\""
+    },
+    {
+      "id": "crush",
+      "verified": false,
+      "notes": "未在本机实测。请先执行 crush --help 核对 run 子命令与权限开关。",
+      "argumentTemplate": "run \"{prompt}\""
+    },
+    {
+      "id": "amp",
+      "verified": false,
+      "notes": "未在本机实测。请先执行 amp --help 核对一次性执行参数。",
+      "argumentTemplate": "-x \"{prompt}\""
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "gemini",
+  "name": "Gemini CLI",
+  "icon": "gemini",
+  "homepage": "https://github.com/google-gemini/gemini-cli",
+  "verified": false,
+  "detect": {
+    "executables": ["gemini"],
+    "versionArgs": ["--version"],
+    "versionRegex": "(\\d+\\.\\d+\\.\\d+)",
+    "installHints": [
+      { "kind": "npm", "command": "npm i -g @google/gemini-cli" },
+      { "kind": "brew", "command": "brew install gemini-cli" }
+    ]
+  },
+  "capabilities": {
+    "model": {
+      "args": ["-m", "{value}"],
+      "allowCustom": true,
+      "options": [
+        { "id": "auto", "label": "Auto" },
+        { "id": "pro", "label": "Pro" },
+        { "id": "flash", "label": "Flash" },
+        { "id": "flash-lite", "label": "Flash Lite" }
+      ],
+      "discover": { "args": ["models", "-o", "json"], "parser": "json" }
+    },
+    "permission": {
+      "default": "default",
+      "modes": {
+        "default": { "args": [] },
+        "acceptEdits": { "args": ["--approval-mode", "auto_edit"] },
+        "plan": { "args": ["--approval-mode", "plan"] },
+        "full": { "args": ["--approval-mode", "yolo"], "danger": true }
+      }
+    },
+    "prompt": { "mode": "flag", "args": ["-i", "{value}"] },
+    "resume": { "continueLatest": ["--resume", "latest"] },
+    "additionalDirs": { "mode": "comma", "args": ["--include-directories", "{value}"], "maxCount": 5 },
+    "extraArgs": true,
+    "env": {
+      "known": [
+        { "name": "GEMINI_API_KEY", "label": "API key", "secret": true, "localized": { "zh-CN": { "label": "API 密钥" } } }
+      ],
+      "allowCustom": true
+    }
+  },
+  "providerSupport": {
+    "protocols": ["gemini", "geminiOfficialKey"],
+    "strategy": "env",
+    "baseUrlEnv": "GOOGLE_GEMINI_BASE_URL",
+    "apiKeyEnv": "GEMINI_API_KEY",
+    "unsetEnv": ["GOOGLE_API_KEY"]
+  },
+  // No per-session MCP flag: mcpServers are read from ~/.gemini/settings.json or <project>/.gemini/settings.json.
+  // GEMINI_CLI_HOME relocates credentials too, and project settings still apply, so Octopus leaves both untouched.
+  "cliMcp": {
+    "mode": "unsupported",
+    "note": "No per-session MCP flag: mcpServers live in ~/.gemini/settings.json or <project>/.gemini/settings.json. GEMINI_CLI_HOME also relocates credentials, and project settings still apply."
+  },
+  "acp": {
+    "mode": "native",
+    "args": [
+      "--acp",
+      "--approval-mode",
+      "default"
+    ],
+    "dialect": "gemini",
+    "minVersion": "0.68.0",
+    // gemini-cli reports default / autoEdit / yolo / plan as session modes (ApprovalMode); mapping them folds its
+    // "Mode" picker into Permission instead of showing two pickers for the same thing.
+    "permissionStrategy": "agentMode",
+    "permissionModes": {
+      "default": "default",
+      "acceptEdits": "autoEdit",
+      "plan": "plan",
+      "full": "yolo"
+    }
+  }
+}

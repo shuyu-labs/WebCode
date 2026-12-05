@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "openhands",
+  "name": "OpenHands CLI",
+  "icon": "openhands",
+  "homepage": "https://docs.openhands.dev/openhands/usage/cli/terminal",
+  "verified": false,
+  "detect": {
+    "executables": ["openhands"],
+    "versionArgs": ["--version"],
+    "versionRegex": "(\\d+\\.\\d+\\.\\d+)",
+    "installHints": [
+      { "kind": "uv", "command": "uv tool install openhands --python 3.12" },
+      { "kind": "pip", "command": "pip install openhands" }
+    ]
+  },
+  "capabilities": {
+    "permission": {
+      "default": "default",
+      "modes": { "default": {"args": []}, "full": {"args": ["--always-approve"], "danger": true} }
+    },
+    "resume": {
+      "continueLatest": ["--resume", "--last"],
+      "byId": ["--resume", "{id}"]
+    },
+    "extraArgs": true
+  },
+  "acp": {
+    "mode": "native",
+    "args": ["acp"],
+    "fullAccessArgs": ["--llm-approve"],
+    "dialect": "generic"
+  },
+  "providerSupport": {
+    "protocols": [
+      "openaiChat",
+      "anthropic",
+      "gemini"
+    ],
+    "strategy": "env",
+    "baseUrlEnv": "LLM_BASE_URL",
+    "apiKeyEnv": "LLM_API_KEY",
+    "modelEnv": "LLM_MODEL",
+    "applyModelPrefixToModelEnv": true,
+    "protocolModelPrefixes": {
+      "openaiChat": "openai/",
+      "anthropic": "anthropic/",
+      "gemini": "gemini/"
+    },
+    "extraArgs": [
+      "--override-with-envs"
+    ],
+    "unsetEnv": [
+      "LLM_API_KEY",
+      "LLM_BASE_URL",
+      "LLM_MODEL"
+    ]
+  }
+}

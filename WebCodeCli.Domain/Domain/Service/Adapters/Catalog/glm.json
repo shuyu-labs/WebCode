@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "glm",
+  "name": "GLM Agent",
+  "icon": "glm",
+  "homepage": "https://github.com/stefandevo/glm-acp-agent",
+  "verified": false,
+  "detect": {
+    "executables": ["glm-acp-agent"],
+    "versionArgs": ["--version"],
+    "versionRegex": "(\\d+\\.\\d+\\.\\d+)",
+    "installHints": [
+      { "kind": "npm", "command": "npm i -g glm-acp-agent" }
+    ]
+  },
+  "capabilities": {
+    "extraArgs": true,
+    "env": {
+      "known": [
+        { "name": "Z_AI_API_KEY", "label": "Z.AI API key", "secret": true, "localized": { "zh-CN": { "label": "Z.AI / 智谱 API 密钥" } } }
+      ],
+      "allowCustom": true
+    }
+  },
+  "acp": {
+    "mode": "adapter",
+    "dialect": "generic",
+    "adapter": {
+      "registryId": "glm-acp-agent",
+      "executables": ["glm-acp-agent"],
+      "npxPackage": "glm-acp-agent"
+    }
+  },
+  "providerSupport": {
+    "protocols": [
+      "openaiChat"
+    ],
+    "strategy": "env",
+    "baseUrlEnv": "ACP_GLM_BASE_URL",
+    "apiKeyEnv": "Z_AI_API_KEY",
+    "modelEnv": "ACP_GLM_MODEL",
+    "isolateConfigDirEnv": "ACP_GLM_SESSION_DIR",
+    "unsetEnv": [
+      "Z_AI_API_KEY",
+      "ACP_GLM_BASE_URL"
+    ]
+  }
+}

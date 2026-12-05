@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+
+jobs:
+  # 格式检查为“建议性”：存量代码尚未全量格式化，先报告不阻断构建。
+  lint:
+    name: lint (advisory)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: Directory.Packages.props
+      - name: Restore
+        run: dotnet restore WebCodeCli.sln
+      - name: Check formatting
+        run: dotnet format whitespace WebCodeCli.sln --verify-no-changes --no-restore
+
+  build-test:
+    name: build & test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: Directory.Packages.props
+      - name: Restore
+        run: dotnet restore WebCodeCli.sln
+      - name: Build
+        run: dotnet build WebCodeCli.sln -c Release --no-restore
+      # 已知存量问题：tests/WebCodeCli.Tests 全部通过后 testhost 仍可能崩溃/挂起，
+      # 用 blame-hang 让挂起快速失败，而不是耗尽整段 job 超时。
+      - name: Test
+        run: dotnet test WebCodeCli.sln -c Release --no-build --nologo --blame-hang-timeout 10m

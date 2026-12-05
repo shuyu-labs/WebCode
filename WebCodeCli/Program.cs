@@ -77,6 +77,8 @@ builder.Services.AddScoped(sp =>
 });
 builder.Services.Configure<CliToolsOption>(builder.Configuration.GetSection("CliTools"));
 builder.Services.Configure<WebCodeCli.Domain.Common.Options.AuthenticationOption>(builder.Configuration.GetSection("Authentication"));
+builder.Services.Configure<SystemMetricsOptions>(builder.Configuration.GetSection("SystemMetrics"));
+builder.Services.Configure<CliCatalogOptions>(builder.Configuration.GetSection("CliCatalog"));
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle

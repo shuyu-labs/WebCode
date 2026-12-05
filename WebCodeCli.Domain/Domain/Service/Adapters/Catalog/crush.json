@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "crush",
+  "name": "Crush",
+  "icon": "crush",
+  "homepage": "https://github.com/charmbracelet/crush",
+  "verified": false,
+  "detect": {
+    "executables": ["crush"],
+    "versionArgs": ["--version"],
+    "versionRegex": "(\\d+\\.\\d+\\.\\d+)",
+    "installHints": [
+      { "kind": "brew", "command": "brew install charmbracelet/tap/crush" },
+      { "kind": "npm", "command": "npm i -g @charmland/crush" }
+    ]
+  },
+  "capabilities": {
+    "permission": {
+      "default": "default",
+      "modes": {
+        "default": { "args": [] },
+        "full": { "args": ["--yolo"], "danger": true }
+      }
+    },
+    "extraArgs": true
+  },
+  "providerSupport": {
+    "protocols": [
+      "openaiChat",
+      "anthropic",
+      "gemini",
+      "geminiOfficialKey"
+    ],
+    "strategy": "crushConfigOverlay",
+    "unsetEnv": [
+      "OPENAI_API_KEY",
+      "ANTHROPIC_API_KEY",
+      "GEMINI_API_KEY"
+    ]
+  }
+}
