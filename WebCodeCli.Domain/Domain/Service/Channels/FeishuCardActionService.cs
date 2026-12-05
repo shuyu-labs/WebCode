@@ -6,6 +6,7 @@ using WebCodeCli.Domain.Domain.Model;
 using WebCodeCli.Domain.Domain.Model.Channels;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using WebCodeCli.Domain.Common;
 using WebCodeCli.Domain.Common.Options;
 using WebCodeCli.Domain.Domain.Service;
 using WebCodeCli.Domain.Domain.Service.Adapters;
@@ -5246,13 +5247,13 @@ public class FeishuCardActionService
             return null;
         }
 
-        var trimmedPath = workspacePath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        var trimmedPath = workspacePath.TrimEnd('/', '\\');
         if (string.IsNullOrWhiteSpace(trimmedPath))
         {
             return null;
         }
 
-        var directoryName = Path.GetFileName(trimmedPath);
+        var directoryName = CrossPlatformPath.GetLastSegment(trimmedPath);
         return string.IsNullOrWhiteSpace(directoryName) ? null : directoryName;
     }
 
