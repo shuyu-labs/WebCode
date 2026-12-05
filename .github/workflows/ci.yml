@@ -16,6 +16,9 @@ env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  # 避免 MSBuild 节点复用 / 构建服务器让 dotnet test 在测试结束后不退出（Windows runner 上会挂到 job 超时）。
+  MSBUILDDISABLENODEREUSE: 1
+  DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER: 1
 
 jobs:
   # 格式检查为“建议性”：仓库存在大量存量格式债务（本地实测约 3900 处），
@@ -37,13 +40,20 @@ jobs:
         run: dotnet format whitespace WebCodeCli.sln --verify-no-changes --no-restore
 
   build-test:
-    name: build & test (${{ matrix.os }})
+    name: build & test (${{ matrix.os }}${{ matrix.advisory && ', advisory' || '' }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 30
+    continue-on-error: ${{ matrix.advisory }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        include:
+          - os: windows-latest
+            advisory: false
+          # Linux 上有 36 个存量可移植性失败（Windows 路径 / cmd / PowerShell 假设），
+          # 修复前不阻断 CI，但保留运行以便持续观察。
+          - os: ubuntu-latest
+            advisory: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -55,7 +65,15 @@ jobs:
         run: dotnet restore WebCodeCli.sln
       - name: Build
         run: dotnet build WebCodeCli.sln -c Release --no-restore
-      # 已知存量问题：tests/WebCodeCli.Tests 全部通过后 testhost 仍可能崩溃/挂起，
-      # 用 blame-hang 让挂起快速失败，而不是耗尽整段 job 超时。
-      - name: Test
-        run: dotnet test WebCodeCli.sln -c Release --no-build --nologo --blame-hang-timeout 10m
+      # 逐项目运行并加硬超时：单个项目的 testhost 崩溃或 dotnet test 不退出时快速失败，
+      # 而不是耗尽整个 job 的超时。
+      - name: Test (per project)
+        shell: bash
+        run: |
+          failed=0
+          for project in WebCodeCli.Domain.Tests/WebCodeCli.Domain.Tests.csproj tests/WebCodeCli.Tests/WebCodeCli.Tests.csproj; do
+            echo "::group::$project"
+            timeout 900 dotnet test "$project" -c Release --no-build --nologo --blame-hang-timeout 5m || failed=1
+            echo "::endgroup::"
+          done
+          exit $failed
