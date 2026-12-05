@@ -353,9 +353,19 @@ public class CliExecutorServiceTests
         }
         finally
         {
-            if (Directory.Exists(workspaceRoot))
+            // 清理失败不应让测试失败：部分环境下子目录可能被占用或只读。
+            try
             {
-                Directory.Delete(workspaceRoot, recursive: true);
+                if (Directory.Exists(workspaceRoot))
+                {
+                    Directory.Delete(workspaceRoot, recursive: true);
+                }
+            }
+            catch (IOException)
+            {
+            }
+            catch (UnauthorizedAccessException)
+            {
             }
         }
     }

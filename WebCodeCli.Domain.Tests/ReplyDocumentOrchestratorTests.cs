@@ -831,9 +831,15 @@ V1 实施时至少要定义 operation contract 目标形态：inspect、validate
 
         await WaitUntilAsync(() => harness.CardKit.CreatedDocuments.Count == 1);
 
+        // 源码文件的换行符随检出平台变化（CRLF/LF），比较前统一归一化。
         Assert.Equal(
-            $"## 用户内容\n\n{userQuestion}\n\n---\n\n{assistantBody}",
-            Assert.Single(harness.CardKit.AppendedTexts).Text);
+            NormalizeLineEndings($"## 用户内容\n\n{userQuestion}\n\n---\n\n{assistantBody}"),
+            NormalizeLineEndings(Assert.Single(harness.CardKit.AppendedTexts).Text));
+    }
+
+    private static string NormalizeLineEndings(string value)
+    {
+        return value.Replace("\r\n", "\n", StringComparison.Ordinal);
     }
 
     private static async Task WaitUntilAsync(Func<bool> condition, int timeoutMs = 5000)

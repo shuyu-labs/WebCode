@@ -11,6 +11,10 @@
 - 新增 23 个单元测试（目录加载、JSONC 解析、安装探测、参数组装、适配器优先级、DI 注册、执行器合并）。
 - 文档：[docs/cli-catalog.md](./docs/cli-catalog.md)。
 
+### 修复
+- 修复 3 个存量失败测试（此前未运行 CI 故未暴露）：`ReferencedMarkdownDocumentImporterTests` 使用不存在的硬编码路径、`ReplyDocumentOrchestratorTests` 断言依赖源码换行符（CRLF/LF）、`CliExecutorServiceTests` 临时目录清理在部分环境抛 `UnauthorizedAccessException`。
+- CI 的格式检查改为步骤级 `continue-on-error`：仓库存在约 3900 处存量格式债务，清理前不应让 CI 变红。
+
 ### 说明
 - Octopus 目录面向交互式 PTY，不含一次性执行参数（61 个定义中 38 个未声明 `prompt.mode`），因此没有 headless 规格的 CLI 不会出现在工具列表中。
 - 通用适配器不做输出解析（原始文本流转），恢复会话使用“继续最近会话”语义。

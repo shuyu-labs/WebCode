@@ -18,11 +18,11 @@ env:
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
 
 jobs:
-  # 格式检查为“建议性”：存量代码尚未全量格式化，先报告不阻断构建。
+  # 格式检查为“建议性”：仓库存在大量存量格式债务（本地实测约 3900 处），
+  # 在完成全量格式化前不应让 CI 变红，因此该步骤失败不阻断 job。
   lint:
     name: lint (advisory)
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -32,7 +32,8 @@ jobs:
           cache-dependency-path: Directory.Packages.props
       - name: Restore
         run: dotnet restore WebCodeCli.sln
-      - name: Check formatting
+      - name: Check formatting (advisory)
+        continue-on-error: true
         run: dotnet format whitespace WebCodeCli.sln --verify-no-changes --no-restore
 
   build-test:

@@ -123,6 +123,7 @@ public sealed class ReferencedMarkdownDocumentImporterTests
     [Fact]
     public async Task ImportMissingAsync_WhenDocumentAlreadyExistsInFolder_ReusesExistingLink()
     {
+        var workspaceRoot = CreateWorkspaceWithFile("docs/agent-notes/2026-06-09.md", "# note");
         var cardKit = new TrackingFeishuCardKitClient();
         cardKit.ExistingFolderDocumentsByTitle["docs/agent-notes/2026-06-09.md"] = new FeishuCloudDocumentInfo
         {
@@ -133,7 +134,7 @@ public sealed class ReferencedMarkdownDocumentImporterTests
 
         var importer = CreateImporter();
         var candidate = new ReferencedMarkdownDocumentCandidate(
-            AbsolutePath: @"D:\VSWorkshop\WebCode\docs\agent-notes\2026-06-09.md",
+            AbsolutePath: Path.Combine(workspaceRoot, "docs", "agent-notes", "2026-06-09.md"),
             RelativePath: "docs/agent-notes/2026-06-09.md",
             Title: "docs/agent-notes/2026-06-09.md");
 
@@ -148,6 +149,11 @@ public sealed class ReferencedMarkdownDocumentImporterTests
 
         Assert.Empty(cardKit.ImportedMarkdownDocuments);
         Assert.Contains("已复用Markdown在线文档：[docs/agent-notes/2026-06-09.md](https://feishu.cn/docx/doc-existing)", cardKit.TextMessages.Single(), StringComparison.Ordinal);
+
+        if (Directory.Exists(workspaceRoot))
+        {
+            Directory.Delete(workspaceRoot, recursive: true);
+        }
     }
 
     [Fact]
